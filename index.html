@@ -717,7 +717,7 @@ function updateAccountUI(user) {
 }
 
 async function initializeSupabase() {
-  try {
+  try await loadPublicContent(); {
     if (!window.supabase || !window.supabase.createClient) {
       throw new Error("Supabase library did not load.");
     }
