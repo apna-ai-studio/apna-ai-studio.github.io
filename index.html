@@ -714,10 +714,10 @@ function updateAccountUI(user) {
     ? (user.user_metadata?.full_name || user.email || "My Account")
     : "";
   $("accountName").title = loggedIn ? user.email : "";
-}
+  }
 
-async function initializeSupabase() {
-  try await loadPublicContent(); {
+  async function initializeSupabase() {
+  try { 
     if (!window.supabase || !window.supabase.createClient) {
       throw new Error("Supabase library did not load.");
     }
@@ -738,7 +738,9 @@ async function initializeSupabase() {
         setAuthMode("update");
       }
     });
-
+    
+    await loadPublicContent();
+    
   } catch (error) {
     console.error("Supabase initialization:", error);
     authMessage.textContent = "Account service could not connect. Please try again later.";
