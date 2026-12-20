@@ -177,7 +177,28 @@ button:disabled{opacity:.6;cursor:wait}
 section{padding:62px 0}
 .account-name{display:none}
 }
-</style>
+</style> 
+  /* Supabase dynamic website content */
+.dynamic-banner-wrap{display:grid;gap:12px;margin:22px auto;max-width:1160px}
+.dynamic-banner{display:flex;align-items:center;gap:20px;padding:20px;border:1px solid #6657aa66;border-radius:16px;background:linear-gradient(110deg,#211b46,#111a32);overflow:hidden}
+.dynamic-banner img{width:125px;height:85px;object-fit:cover;border-radius:10px}
+.dynamic-banner h3{font-size:17px;margin-bottom:7px}
+.dynamic-banner p{font-size:12px;color:var(--muted);line-height:1.7}
+.dynamic-apps{margin-top:20px}
+.dynamic-apps:empty{display:none}
+.dynamic-apps-heading{font-size:20px;margin:25px 0 15px}
+.dynamic-app-card img{width:100%;height:155px;object-fit:cover;border-radius:11px;margin-bottom:15px}
+.dynamic-app-card .app-action{display:inline-block;margin-top:15px;padding:10px 14px;border-radius:9px;background:linear-gradient(110deg,#7654ff,#368fff);font-size:11px;font-weight:800}
+.dynamic-pages{padding:35px 0}
+.dynamic-page{padding:23px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.dynamic-page h3{margin-bottom:12px}
+.dynamic-page p{white-space:pre-wrap;color:var(--muted);font-size:13px;line-height:1.9}
+.qr-preview{width:220px;height:220px;object-fit:contain;background:white;padding:10px;border-radius:12px;margin:15px auto;display:block}
+#qrModal .modal-box{text-align:center}
+@media(max-width:560px){
+.dynamic-banner{align-items:flex-start;flex-direction:column}
+.dynamic-banner img{width:100%;height:150px}
+}
 </head>
 
 <body>
