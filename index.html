@@ -716,6 +716,43 @@ function updateAccountUI(user) {
   $("accountName").title = loggedIn ? user.email : "";
   }
 
+/* QR CODE DOWNLOAD */
+$("qrBtn").addEventListener("click", async () => {
+  const button = $("qrBtn");
+  const message = $("shareMessage");
+  const url = websiteShareData().url;
+
+  button.disabled = true;
+  message.textContent = "QR Code तैयार हो रहा है...";
+
+  try {
+    const qrUrl =
+      "https://api.qrserver.com/v1/create-qr-code/?size=500x500&format=png&data=" +
+      encodeURIComponent(url);
+
+    const response = await fetch(qrUrl);
+    if (!response.ok) throw new Error("QR generation failed");
+
+    const blob = await response.blob();
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = downloadUrl;
+    link.download = "Apna-AI-Studio-QR.png";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 3000);
+    message.textContent = "QR Code download शुरू हो गया है!";
+  } catch (error) {
+    message.textContent =
+      "QR Download नहीं हो पाया। इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।";
+  } finally {
+    button.disabled = false;
+  }
+});
+  
   async function initializeSupabase() {
   try { 
     if (!window.supabase || !window.supabase.createClient) {
