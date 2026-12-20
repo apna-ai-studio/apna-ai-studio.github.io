@@ -756,6 +756,235 @@ $("logoutNav").addEventListener("click", async () => {
   }
 });
 
+/* PUBLIC WEBSITE CONTENT FROM SUPABASE */
+
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function settingObject(value) {
+  if (typeof value === "string") {
+    try { return JSON.parse(value); } catch { return {}; }
+  }
+  return value && typeof value === "object" ? value : {};
+}
+
+function isPublished(row) {
+  return String(row.status || "").trim().toLowerCase() === "published";
+}
+
+function makeElement(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+async function loadPublicContent() {
+  if (!db) return;
+
+  await Promise.allSettled([
+    loadPublicApps(),
+    loadPublicBanners(),
+    loadPublicPages(),
+    loadPublicSettings()
+  ]);
+}
+
+async function loadPublicApps() {
+  const container = $("dynamicApps");
+  try {
+    const { data, error } = await db
+      .from("apps")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (error) throw error;
+
+    const apps = (data || []).filter(isPublished);
+    container.replaceChildren();
+
+    if (!apps.length) return;
+
+    container.appendChild(
+      makeElement("h3", "dynamic-apps-heading", "Available AI Apps")
+    );
+
+    const grid = makeElement("div", "grid");
+
+    apps.forEach(app => {
+      const card = makeElement("article", "card dynamic-app-card");
+
+      const imageUrl = safeHttpUrl(app.image_url || "");
+      if (imageUrl) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = app.name || "AI App";
+        image.loading = "lazy";
+        card.appendChild(image);
+      } else {
+        card.appendChild(makeElement("div", "card-icon", "✦"));
+      }
+
+      card.appendChild(makeElement("h3", "", app.name || "AI App"));
+      card.appendChild(makeElement("p", "", app.description || ""));
+      card.appendChild(
+        makeElement("span", "status", app.plan || "Available")
+      );
+
+      const appUrl = safeHttpUrl(app.app_url || "");
+      if (appUrl) {
+        const link = makeElement("a", "app-action", "Open App ↗");
+        link.href = appUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        card.appendChild(link);
+      }
+
+      grid.appendChild(card);
+    });
+
+    container.appendChild(grid);
+  } catch (error) {
+    console.error("Public AI Apps:", error);
+  }
+}
+
+async function loadPublicBanners() {
+  const container = $("dynamicBanners");
+  try {
+    const { data, error } = await db
+      .from("banners")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (error) throw error;
+
+    container.replaceChildren();
+
+    (data || []).filter(isPublished).forEach(banner => {
+      const card = makeElement("div", "dynamic-banner");
+      const imageUrl = safeHttpUrl(banner.image_url || "");
+
+      if (imageUrl) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = banner.title || "Website banner";
+        image.loading = "lazy";
+        card.appendChild(image);
+      }
+
+      const content = document.createElement("div");
+      content.appendChild(
+        makeElement("h3", "", banner.title || "Apna AI Studio")
+      );
+      content.appendChild(
+        makeElement("p", "", banner.subtitle || "")
+      );
+
+      const targetUrl = safeHttpUrl(banner.target_url || "");
+      if (targetUrl) {
+        const link = makeElement("a", "app-action", "Explore ↗");
+        link.href = targetUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        content.appendChild(link);
+      }
+
+      card.appendChild(content);
+      container.appendChild(card);
+    });
+  } catch (error) {
+    console.error("Public banners:", error);
+  }
+}
+
+async function loadPublicPages() {
+  const section = $("dynamicPages");
+  const container = $("dynamicPagesList");
+
+  try {
+    const { data, error } = await db
+      .from("site_pages")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const pages = (data || []).filter(isPublished);
+    container.replaceChildren();
+
+    if (!pages.length) {
+      section.style.display = "none";
+      return;
+    }
+
+    pages.forEach(page => {
+      const article = makeElement("article", "dynamic-page");
+      article.appendChild(
+        makeElement("h3", "", page.title || "Website Page")
+      );
+      article.appendChild(
+        makeElement("p", "", page.content || "")
+      );
+      container.appendChild(article);
+    });
+
+    section.style.display = "";
+  } catch (error) {
+    console.error("Public pages:", error);
+  }
+}
+
+async function loadPublicSettings() {
+  try {
+    const { data, error } = await db
+      .from("site_settings")
+      .select("setting_key,setting_value");
+
+    if (error) throw error;
+
+    const settings = {};
+    (data || []).forEach(row => {
+      settings[row.setting_key] = settingObject(row.setting_value);
+    });
+
+    const brand = settings.brand || {};
+    const theme = settings.theme || {};
+
+    if (typeof brand.name === "string" && brand.name.trim()) {
+      document.querySelectorAll(".brand span:last-child").forEach(el => {
+        el.textContent = brand.name;
+      });
+      document.title = brand.name + " | Made in India. Built for the World.";
+    }
+
+    if (typeof brand.tagline === "string" && brand.tagline.trim()) {
+      document.querySelectorAll(".hero-note, .footer-grid b").forEach(el => {
+        if (el.textContent.includes("Made in India")) {
+          el.textContent = brand.tagline;
+        }
+      });
+    }
+
+    if (typeof theme.background === "string" &&
+        /^#[0-9a-fA-F]{6}$/.test(theme.background)) {
+      document.documentElement.style.setProperty("--bg", theme.background);
+    }
+
+    if (typeof theme.accent === "string" &&
+        /^#[0-9a-fA-F]{6}$/.test(theme.accent)) {
+      document.documentElement.style.setProperty("--purple", theme.accent);
+    }
+  } catch (error) {
+    console.error("Public site settings:", error);
+  }
+}
 /* Website sharing */
 function websiteShareData() {
   return {
